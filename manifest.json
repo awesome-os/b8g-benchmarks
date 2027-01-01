@@ -6,6 +6,6 @@
   "replaces": "third_party/google_benchmark",
   "flags": {
     "isNativeBenchVerified": true,
-    "isCiVerified": false
+    "isCiVerified": true
   }
 }
