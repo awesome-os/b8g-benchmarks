@@ -5,7 +5,7 @@
   "license": "MIT",
   "replaces": "third_party/google_benchmark",
   "flags": {
-    "isNativeBenchVerified": false,
+    "isNativeBenchVerified": true,
     "isCiVerified": false
   }
 }
