@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "name": "awesome-os/b8g-benchmarks",
+  "version": "0.1.0",
+  "license": "MIT",
+  "replaces": "third_party/google_benchmark",
+  "flags": {
+    "isNativeBenchVerified": false,
+    "isCiVerified": false
+  }
+}

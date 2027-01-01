@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  selftest:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Build (Linux, ASan + UBSan)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          mkdir -p build
+          clang --version
+          clang -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -fsanitize=address,undefined -fno-sanitize-recover=all \
+            -Iinclude src/b8g_bench_selftest.c -o build/b8g_bench_selftest -lm
+
+      - name: Build (Windows)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          mkdir -p build
+          clang --version
+          clang -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror \
+            -Iinclude src/b8g_bench_selftest.c -o build/b8g_bench_selftest.exe
+
+      - name: Emit receipt (Linux)
+        if: runner.os == 'Linux'
+        run: node scripts/emit-receipt.mts build/b8g_bench_selftest ci-linux-x64
+
+      - name: Emit receipt (Windows)
+        if: runner.os == 'Windows'
+        run: node scripts/emit-receipt.mts build/b8g_bench_selftest.exe ci-windows-x64
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: receipt-${{ runner.os }}
+          path: docs/evidence/ci-*/
